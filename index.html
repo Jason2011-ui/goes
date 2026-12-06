@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>VELOCITY</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121314;--sf:#0a0a0b;--bd:#2a2c2e;--mu:#8b9096;--ac:#c6ff00;--rd:#ff4d4d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:14px Inter,system-ui,sans-serif;padding-bottom:64px}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--bd)}
+.logo{font:700 22px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.25em;color:var(--ac)}.mu{color:var(--mu)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--sf);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;padding:14px 2px;background:none;border:0;color:var(--mu);font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+nav button.on{color:var(--ac);box-shadow:inset 0 2px var(--ac)}
+main{max-width:960px;margin:auto;padding:12px}.pane{display:none}.pane.on{display:block}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:4px;padding:12px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:12px}
+.m{background:var(--sf);border:1px solid var(--bd);padding:8px 10px;border-radius:4px}.m small{display:block;color:var(--mu);font-size:10px;text-transform:uppercase;letter-spacing:.08em}.m b{font:700 28px 'Barlow Condensed',Impact,sans-serif;font-variant-numeric:tabular-nums;word-break:break-all}
+.m.w{grid-column:1/-1}.m.w b{font-size:18px}
+.speed{text-align:center}.speed b{display:block;font:700 clamp(120px,36vw,230px)/.95 'Barlow Condensed',Impact,sans-serif;color:var(--ac);font-variant-numeric:tabular-nums}
+.speed small{letter-spacing:.2em;color:var(--mu)}
+.b{background:#1c1e20;color:#fff;border:1px solid var(--bd);border-radius:4px;padding:12px 16px;font:600 13px Inter,sans-serif;letter-spacing:.06em;cursor:pointer}.b.a{background:var(--ac);color:#000;border-color:var(--ac)}.b.r{background:var(--rd);border-color:var(--rd);color:#000}.b.s{padding:6px 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.row .b{flex:1}
+.ctl .b{padding:18px 12px;font-size:15px}
+.warn{border-color:var(--rd);color:#ffb3b3}.info{border-color:var(--ac);color:var(--ac)}
+.map{width:100%;height:300px;display:block;margin-bottom:8px}.ch{width:100%;height:120px;display:block;margin-bottom:8px}
+.mv{height:8px;background:#2a2c2e;margin:4px 0}.mv i{display:block;height:100%;background:var(--ac);width:0}
+.rd{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1fr;gap:6px;padding:10px;border-bottom:1px solid var(--bd);cursor:pointer;align-items:center}.rd:hover{background:#17191a}.rd small{display:block;color:var(--mu)}
+input,select,textarea{background:#1c1e20;color:#fff;border:1px solid var(--bd);border-radius:4px;padding:8px;font:inherit}textarea{width:100%;height:200px}
+h2{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;margin:0 0 8px}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}#md[hidden]{display:none}#md .card{max-width:520px;width:100%;margin:0}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ac);color:#000;padding:10px 16px;border-radius:4px;font-weight:600;z-index:10}#toast.e{background:var(--rd)}#toast[hidden]{display:none}
+@media(max-width:560px){.rd{grid-template-columns:1.5fr 1fr 1fr}.rd :nth-child(n+4){display:none}}
+</style></head><body>
+<header><span class="logo">VELOCITY</span><span id="gps" class="mu">GPS: waiting</span></header>
+<main>
+<section id="live" class="pane on">
+<div id="warn" class="card warn" hidden></div>
+<div class="card speed"><small id="st">READY</small><b id="spd">0.0</b><small id="su">KM/H</small></div>
+<div class="grid" id="mg"></div>
+<div class="row ctl"><button class="b a" id="bS">START RIDE</button><button class="b" id="bL" hidden>LAP</button><button class="b" id="bP" hidden>PAUSE RIDE</button><button class="b a" id="bF" hidden>FINISH RIDE</button><button class="b r" id="bD" hidden>DISCARD RIDE</button></div>
+<div class="card"><canvas id="map" class="map"></canvas><div class="row" style="margin:0"><button class="b s" id="zi">Zoom +</button><button class="b s" id="zo">Zoom −</button><button class="b s" id="zf">Show full route</button><button class="b s" id="hb">Heart rate sensor</button><button class="b s" id="fs2">Fullscreen</button></div><p class="mu" style="margin:8px 0 0;font-size:12px">Route is drawn from live GPS fixes on a plain canvas (no street tiles in this build). North is up.</p></div>
+<div class="card" id="lc"></div>
+<p class="mu" style="font-size:12px">GPS only records while this page is open and the screen stays on. Locking the phone or switching apps may let the browser suspend tracking and leave gaps. Keep the screen awake while riding.</p>
+</section>
+<section id="dash" class="pane"><div id="dashc"></div></section>
+<section id="hist" class="pane">
+<div class="card"><div class="row" style="margin:0"><input type="date" id="f1" title="From"><input type="date" id="f2" title="To"><input id="fq" placeholder="Search date…"><select id="fs"><option value="start">Newest</option><option value="dist">Distance</option><option value="dur">Duration</option><option value="max">Top speed</option></select><button class="b s" id="imp">Import / backup</button></div></div>
+<div class="card" id="hl" style="padding:0"></div></section>
+<section id="detail" class="pane"><div id="dt"></div></section>
+<section id="set" class="pane"><div id="sc"></div></section>
+</main>
+<nav><button data-p="live" class="on">Live</button><button data-p="dash">Dashboard</button><button data-p="hist">History</button><button data-p="set">Settings</button></nav>
+<div id="md" hidden></div><div id="toast" hidden></div>
+<script>
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),rad=Math.PI/180;
+let S={u:'km',acc:30,wake:true,ap:1,apv:2,lap:5};try{Object.assign(S,JSON.parse(localStorage.getItem('vs')||'{}'))}catch(e){}
+const sv=()=>{try{localStorage.setItem('vs',JSON.stringify(S))}catch(e){}};
+const mi=()=>S.u=='mi',K=()=>mi()?.621371:1,SU=()=>mi()?'mph':'km/h',DU=()=>mi()?'mi':'km';
+const V=v=>(v*3.6*K()).toFixed(1),D=m=>(m/1000*K()).toFixed(2);
+const T=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)};
+const P=v=>{if(v<=.8)return'--:--';const s=(mi()?1609.344:1000)/v;return Math.floor(s/60)+':'+pad(Math.floor(s%60))};
+const FD=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let tm;function toast(m,e){const t=$('#toast');t.textContent=m;t.className=e?'e':'';t.hidden=false;clearTimeout(tm);tm=setTimeout(()=>t.hidden=true,3500)}
+/* ---- storage (IndexedDB) ---- */
+const dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('velocity',1);r.onupgradeneeded=()=>{r.result.createObjectStore('rides',{keyPath:'id'});r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const tx=async(st,m,f)=>{const d=await dbp;return new Promise((res,rej)=>{const t=d.transaction(st,m);const q=f(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
+const all=()=>tx('rides','readonly',s=>s.getAll()),put=r=>tx('rides','readwrite',s=>s.put(r)),del=id=>tx('rides','readwrite',s=>s.delete(id));
+const kset=(k,v)=>tx('kv','readwrite',s=>s.put(v,k)),kget=k=>tx('kv','readonly',s=>s.get(k)),kdel=k=>tx('kv','readwrite',s=>s.delete(k));
+dbp.catch(()=>gm('Local database (IndexedDB) is unavailable. Rides cannot be saved in this browser mode (private browsing?).'));
+/* ---- geo engine ---- */
+const hav=(a,b)=>{const x=Math.sin((b.lat-a.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon-a.lon)*rad/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+function mk(pts){if(pts.length<2)throw Error('Need at least 2 timed GPS points');let dist=0,mov=0,max=0,gain=0,loss=0,v=0,ref=null;pts[0].spd=0;pts[0].d=0;const o=[pts[0]];
+for(let i=1;i<pts.length;i++){const l=o[o.length-1],q=pts[i],dt=(q.t-l.t)/1000;if(dt<=0)continue;let d=hav(l,q),s=d/dt;if(s>28)continue;if(d<2){d=0;s=0}if(dt<=60)dist+=d;v=v*.6+s*.4;if(dt<=10&&(!S.ap||v>S.apv/3.6))mov+=dt*1000;max=Math.max(max,v);
+if(q.alt!=null){if(ref==null)ref=q.alt;else if(Math.abs(q.alt-ref)>=3){q.alt>ref?gain+=q.alt-ref:loss+=ref-q.alt;ref=q.alt}}q.spd=v;q.d=dist;o.push(q)}
+const dur=o[o.length-1].t-o[0].t;return{id:uid(),start:o[0].t,dur,mov,dist,avg:mov?dist/(mov/1000):0,max,gain,loss,pts:o}}
+/* ---- recorder ---- */
+const fresh=()=>({status:'ready',pts:[],dist:0,mov:0,start:0,pauseAt:0,paused:0,max:0,gain:0,loss:0,v:0,ele:null,ref:null,gap:0,laps:[],ls:{d:0,el:0,mov:0},lapMax:0});
+let A=fresh(),cur=null,wid=null,W=null;
+const el=()=>A.status=='rec'?Date.now()-A.start-A.paused:A.status=='pause'?A.pauseAt-A.start-A.paused:0;
+function gm(m,e){const w=$('#warn');w.hidden=!m;w.className='card '+(e===0?'info':'warn');w.textContent=m||''}
+function watch(){if(wid!=null)return;if(!navigator.geolocation){gm('This browser has no Geolocation support.');return}
+wid=navigator.geolocation.watchPosition(fix,e=>{if(e.code==1)wid=null;$('#gps').textContent='GPS: no signal';gm(e.code==1?'Location permission denied. Allow location for this site in browser settings, then press Start again.':e.code==2?'GPS position unavailable. Move to open sky.':'GPS signal lost — waiting for a fix…')},{enableHighAccuracy:true,maximumAge:0,timeout:15000})}
+function fix(p){const c=p.coords;cur={lat:c.latitude,lon:c.longitude,alt:c.altitude,acc:c.accuracy};gm('');$('#gps').textContent='GPS: ±'+Math.round(c.accuracy)+' m';
+if(A.status!='rec')return;if(c.accuracy>S.acc){gm('Weak GPS (±'+Math.round(c.accuracy)+' m). Fix ignored until accuracy ≤ '+S.acc+' m.');return}
+const q={t:p.timestamp,lat:c.latitude,lon:c.longitude,alt:null,spd:0,d:A.dist,hr:HR},l=A.gap?null:A.pts[A.pts.length-1];A.gap=0;
+if(l){const dt=(q.t-l.t)/1000;if(dt<=0)return;let d=hav(l,q),s=d/dt;if(s>28)return;if(d<Math.max(2,c.accuracy*.25)){d=0;s=0}else if(c.speed!=null&&c.speed>=0)s=c.speed;
+if(dt<=60)A.dist+=d;A.v=A.v*.6+s*.4;if(dt<=10&&(!S.ap||A.v>S.apv/3.6))A.mov+=dt*1000;A.max=Math.max(A.max,A.v);A.lapMax=Math.max(A.lapMax,A.v);if(S.lap&&A.dist-A.ls.d>=S.lap*(mi()?1609.344:1000))lap()}
+if(c.altitude!=null){A.ele=A.ele==null?c.altitude:A.ele*.7+c.altitude*.3;q.alt=A.ele;if(A.ref==null)A.ref=A.ele;else if(Math.abs(A.ele-A.ref)>=3){A.ele>A.ref?A.gain+=A.ele-A.ref:A.loss+=A.ref-A.ele;A.ref=A.ele}}
+q.spd=A.v;q.d=A.dist;A.pts.push(q);if(A.pts.length%8==0)kset('active',A).catch(()=>{})}
+async function wl(){try{if(S.wake&&A.status=='rec'&&navigator.wakeLock)W=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wl()});
+$('#bS').onclick=async()=>{if(A.status!='ready')return;watch();A=fresh();A.status='rec';A.start=Date.now();try{await kset('active',A)}catch(e){toast('Warning: unfinished-ride autosave failed',1)}wl();draw()};
+$('#bP').onclick=()=>{if(A.status=='rec'){A.status='pause';A.pauseAt=Date.now()}else if(A.status=='pause'){A.paused+=Date.now()-A.pauseAt;A.status='rec';A.gap=1;wl()}kset('active',A).catch(()=>{});draw()};
+$('#bF').onclick=async()=>{if(A.status=='ready')return;const e=el();if(A.dist-A.ls.d>20)lap();let r;try{r=mk(A.pts)}catch(x){return ask('Not enough GPS data was recorded to save this ride ('+A.pts.length+' valid points). Discard it?',discard,'Discard')}
+r.dur=e;r.laps=A.laps;try{await put(r);await kdel('active')}catch(x){return toast('Save FAILED: '+x.message,1)}A=fresh();toast('Ride saved');openRide(r.id)};
+const discard=async()=>{A=fresh();try{await kdel('active')}catch(e){}draw()};
+$('#bD').onclick=()=>ask('Discard this ride? All recorded data will be deleted.',discard,'Discard');
+let HR=null;
+function lap(){if(A.status=='ready')return;const e=el(),l=A.ls,d=A.dist-l.d,t=e-l.el;A.laps.push({n:A.laps.length+1,d,t,mov:A.mov-l.mov,avg:t?d/(t/1000):0,max:A.lapMax});A.ls={d:A.dist,el:e,mov:A.mov};A.lapMax=0;toast('Lap '+A.laps.length+': '+D(d)+' '+DU()+' · '+T(t));kset('active',A).catch(()=>{})}
+$('#bL').onclick=lap;
+async function hrConnect(){if(!navigator.bluetooth)return toast('Web Bluetooth is not available here (needs Chrome/Edge on Android or desktop; not iOS or Firefox).',1);try{const d=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]}),s=await d.gatt.connect(),c=await(await s.getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');c.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;HR=v.getUint8(0)&1?v.getUint16(1,true):v.getUint8(1)});await c.startNotifications();d.addEventListener('gattserverdisconnected',()=>{HR=null;toast('Heart rate sensor disconnected',1)});toast('Heart rate sensor connected')}catch(e){toast('Sensor: '+e.message,1)}}
+$('#hb').onclick=hrConnect;$('#fs2').onclick=()=>{const e=document.documentElement;document.fullscreenElement?document.exitFullscreen():e.requestFullscreen?e.requestFullscreen().catch(()=>toast('Fullscreen is blocked in this view',1)):toast('Fullscreen not supported',1)};
+function fastest(r,X){const p=r.pts;let b=null,j=0;for(let i=0;i<p.length;i++){if(j<i)j=i;while(j<p.length&&p[j].d-p[i].d<X)j++;if(j>=p.length)break;const t=p[j].t-p[i].t;if(b==null||t<b)b=t}return b}
+/* ---- ui helpers ---- */
+function modal(h,fn){const m=$('#md');m.innerHTML='<div class="card">'+h+'</div>';m.hidden=false;m.onclick=e=>{if(e.target==m||e.target.dataset.x!=null)m.hidden=true;if(e.target.dataset.ok!=null){m.hidden=true;fn&&fn()}}}
+const ask=(msg,fn,lab)=>modal('<p>'+msg+'</p><div class="row" style="margin:0"><button class="b" data-x>Cancel</button><button class="b r" data-ok>'+(lab||'Confirm')+'</button></div>',fn);
+function dataBox(title,text){modal('<h2>'+title+'</h2><textarea id="ta" placeholder="Paste GPX or JSON here to import"></textarea><div class="row" style="margin:8px 0 0"><button class="b" id="cp">Copy</button><button class="b a" id="im">Import pasted</button><button class="b" data-x>Close</button></div><input type="file" id="fl" accept=".gpx,.json,.xml" style="margin-top:8px;width:100%">');
+const ta=$('#ta');ta.value=text||'';$('#cp').onclick=()=>{ta.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Select and copy manually',1)}};
+$('#im').onclick=()=>doImport(ta.value);$('#fl').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>doImport(t))}}
+const gpx=r=>'<?xml version="1.0"?><gpx version="1.1" creator="VELOCITY" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>'+new Date(r.start).toISOString()+'</name><trkseg>'+r.pts.map(p=>'<trkpt lat="'+p.lat+'" lon="'+p.lon+'">'+(p.alt!=null?'<ele>'+p.alt.toFixed(1)+'</ele>':'')+'<time>'+new Date(p.t).toISOString()+'</time></trkpt>').join('')+'</trkseg></trk></gpx>';
+async function doImport(x){x=(x||'').trim();if(!x)return toast('Nothing to import',1);try{let rs=[];
+if(x[0]=='<'){const d=new DOMParser().parseFromString(x,'application/xml'),g=(n,t)=>n.getElementsByTagName(t)[0];
+const pts=[...d.getElementsByTagName('trkpt')].map(n=>({lat:+n.getAttribute('lat'),lon:+n.getAttribute('lon'),alt:g(n,'ele')?+g(n,'ele').textContent:null,t:g(n,'time')?Date.parse(g(n,'time').textContent):NaN})).filter(p=>p.t==p.t&&p.lat==p.lat&&p.lon==p.lon);rs=[mk(pts)]}
+else{const j=JSON.parse(x);rs=(Array.isArray(j)?j:[j]).filter(r=>r&&r.id&&Array.isArray(r.pts)&&r.pts.length>1&&r.start)}
+if(!rs.length)throw Error('No valid rides found');for(const r of rs)await put(r);$('#md').hidden=true;toast('Imported '+rs.length+' ride(s)');hist()}catch(e){toast('Import failed: '+e.message,1)}}
+/* ---- drawing ---- */
+function sz(c){const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);g.font='11px Inter,sans-serif';return[g,w,h]}
+function line(c,xs,ys,lab){const[g,w,h]=sz(c);g.fillStyle='#8b9096';g.fillText(lab,4,12);if(ys.length<2){g.fillText('Waiting for data',w/2-40,h/2);return}
+let a=Math.min(...ys),b=Math.max(...ys);if(b-a<1)b=a+1;const x0=xs[0],x1=xs[xs.length-1],px=x=>(x-x0)/(x1-x0||1)*(w-8)+4,py=y=>h-16-(y-a)/(b-a)*(h-34);
+g.beginPath();ys.forEach((y,i)=>i?g.lineTo(px(xs[i]),py(y)):g.moveTo(px(xs[i]),py(y)));g.strokeStyle='#c6ff00';g.lineWidth=1.5;g.stroke();g.lineTo(px(x1),h-16);g.lineTo(px(x0),h-16);g.fillStyle='rgba(198,255,0,.1)';g.fill();g.fillStyle='#8b9096';g.fillText(a.toFixed(0),4,h-3);g.fillText('max '+b.toFixed(1),w-70,12)}
+function bars(c,lb,v,t){const[g,w,h]=sz(c);g.fillStyle='#8b9096';g.fillText(t,4,12);const m=Math.max(...v,1e-9),bw=(w-8)/v.length;v.forEach((x,i)=>{const bh=x/m*(h-48);g.fillStyle='#c6ff00';g.fillRect(4+i*bw+bw*.15,h-18-bh,bw*.7,bh);g.fillStyle='#8b9096';g.fillText(lb[i],4+i*bw+2,h-5);if(x>0)g.fillText(+x.toFixed(1),4+i*bw+2,h-21-bh)})}
+function charts(e,pts,mov,dur){if(!e.children.length)e.innerHTML='<canvas class="ch"></canvas>'.repeat(4)+'<div class="mu">Moving vs stopped</div><div class="mv"><i></i></div><div class="mu"></div>';
+const cs=e.querySelectorAll('canvas'),st=Math.max(1,Math.ceil(pts.length/300)),q=pts.filter((_,i)=>i%st==0),t0=pts.length?pts[0].t:0,qe=q.filter(p=>p.alt!=null);
+line(cs[0],q.map(p=>p.t-t0),q.map(p=>p.spd*3.6*K()),'Speed ('+SU()+') over time');line(cs[1],q.map(p=>p.t-t0),q.map(p=>p.d/1000*K()),'Distance ('+DU()+') over time');
+line(cs[2],qe.map(p=>p.d),qe.map(p=>p.alt),'Elevation profile (m)');const n=[0,0,0,0,0,0,0,0];pts.forEach(p=>n[Math.min(7,Math.floor(p.spd*3.6*K()/5))]++);
+bars(cs[3],['0','5','10','15','20','25','30','35+'],n.map(x=>pts.length?x/pts.length*100:0),'Speed distribution (% of samples, '+SU()+' bands)');
+e.querySelector('i').style.width=(dur?Math.min(100,mov/dur*100):0)+'%';e.lastChild.textContent='Moving '+T(mov)+' · Stopped '+T(Math.max(0,dur-mov))}
+let Z=.5,fit=false;
+function route(c,pts,follow){const[g,w,h]=sz(c);g.fillStyle='#0a0a0b';g.fillRect(0,0,w,h);g.fillStyle='#8b9096';if(!pts.length){g.fillText('Waiting for GPS position…',12,20);return}
+const o=pts[0],k=Math.cos(o.lat*rad),X=p=>(p.lon-o.lon)*111320*k,Y=p=>-(p.lat-o.lat)*110540,L=pts[pts.length-1];let s,cx,cy;
+if(follow&&!fit){s=Z;cx=X(L);cy=Y(L)}else{const xs=pts.map(X),ys=pts.map(Y),a=Math.min(...xs),b=Math.max(...xs),c1=Math.min(...ys),d=Math.max(...ys);s=Math.min(2,(w-50)/Math.max(b-a,1),(h-50)/Math.max(d-c1,1));cx=(a+b)/2;cy=(c1+d)/2}
+const sx=p=>w/2+(X(p)-cx)*s,sy=p=>h/2+(Y(p)-cy)*s;g.strokeStyle='#1c1e20';g.lineWidth=1;for(let x=w/2%50;x<w;x+=50){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=h/2%50;y<h;y+=50){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+g.fillText('Grid ≈ '+Math.round(50/s)+' m',6,h-6);
+if(pts.length>1){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(sx(p),sy(p)):g.moveTo(sx(p),sy(p)));g.strokeStyle='#c6ff00';g.lineWidth=3;g.lineJoin='round';g.stroke();const u=mi()?1609.344:1000;let kk=0;pts.forEach(p=>{if(p.d!=null&&Math.floor(p.d/u)>kk){kk=Math.floor(p.d/u);g.fillStyle='#fff';g.beginPath();g.arc(sx(p),sy(p),3,0,7);g.fill();g.fillText(kk+DU(),sx(p)+5,sy(p)-5)}})}
+g.fillStyle='#c6ff00';g.beginPath();g.arc(sx(o),sy(o),6,0,7);g.fill();g.fillStyle='#000';g.fillText('S',sx(o)-3,sy(o)+4);
+if(!follow&&pts.length>1){g.fillStyle='#fff';g.fillRect(sx(L)-6,sy(L)-6,12,12);g.fillStyle='#000';g.fillText('F',sx(L)-3,sy(L)+4)}
+else{const q=pts[Math.max(0,pts.length-4)],a=pts.length>1?Math.atan2(sx(L)-sx(q),-(sy(L)-sy(q))):0;g.save();g.translate(sx(L),sy(L));g.rotate(a);g.fillStyle='#fff';g.strokeStyle='#000';g.beginPath();g.moveTo(0,-10);g.lineTo(7,8);g.lineTo(0,4);g.lineTo(-7,8);g.closePath();g.fill();g.stroke();g.restore()}}
+$('#zi').onclick=()=>{fit=false;Z=Math.min(8,Z*2);draw()};$('#zo').onclick=()=>{fit=false;Z=Math.max(.02,Z/2);draw()};$('#zf').onclick=()=>{fit=!fit;$('#zf').textContent=fit?'Follow me':'Show full route';draw()};
+/* ---- live render ---- */
+function buildM(){const L=[['avg','Avg speed ('+SU()+')'],['max','Max speed ('+SU()+')'],['dist','Distance ('+DU()+')'],['mov','Moving time'],['el','Elapsed'],['pace','Pace (min/'+DU()+')'],['alt','Altitude'],['gain','Elev. gain'],['loss','Elev. loss'],['hr','Heart rate (bpm)'],['lap','Laps']];
+$('#mg').innerHTML=L.map(a=>'<div class="m"><small>'+a[1]+'</small><b id="m_'+a[0]+'">–</b></div>').join('')+'<div class="m w"><small>GPS coordinates</small><b id="m_pos">–</b></div>';$('#su').textContent=SU().toUpperCase()}
+let lastC=0;
+function draw(){const r=A.status,rd=r=='ready',e=el(),av=A.mov?A.dist/(A.mov/1000):0;$('#st').textContent=r=='rec'&&S.ap&&A.pts.length>1&&A.v<=S.apv/3.6?'RECORDING · AUTO-PAUSED':{ready:'READY',rec:'RECORDING',pause:'PAUSED'}[r];$('#spd').textContent=r=='rec'?V(A.v):'0.0';
+const o={avg:V(av),max:V(A.max),dist:D(A.dist),mov:T(A.mov),el:T(e),pace:r=='rec'?P(A.v):'--:--',alt:cur&&cur.alt!=null?Math.round(cur.alt)+' m':'—',gain:Math.round(A.gain)+' m',loss:Math.round(A.loss)+' m',hr:HR==null?'—':HR,lap:A.laps.length,pos:cur?cur.lat.toFixed(5)+', '+cur.lon.toFixed(5):'—'};for(const k in o){const n=$('#m_'+k);if(n)n.textContent=o[k]}
+$('#bS').hidden=!rd;$('#bP').hidden=rd;$('#bL').hidden=r!='rec';$('#bF').hidden=rd;$('#bD').hidden=rd;$('#bP').textContent=r=='rec'?'PAUSE RIDE':'RESUME RIDE';
+if(!$('#live').classList.contains('on'))return;route($('#map'),A.pts.length?A.pts:cur?[cur]:[],true);
+if(Date.now()-lastC>3000){lastC=Date.now();charts($('#lc'),A.pts,A.mov,e)}}
+/* ---- history / detail ---- */
+const row=r=>'<div class="rd" data-id="'+r.id+'"><div><b>'+FD(r.start)+'</b></div><div>'+D(r.dist)+' '+DU()+'</div><div>'+T(r.dur)+'</div><div>'+V(r.avg)+' '+SU()+'</div><div>↑ '+V(r.max)+'</div></div>';
+async function hist(){let R;try{R=await all()}catch(e){$('#hl').innerHTML='<p style="padding:12px">Could not read the database: '+e.message+'</p>';return}
+const a=$('#f1').value?+new Date($('#f1').value+'T00:00'):0,b=$('#f2').value?+new Date($('#f2').value+'T23:59:59'):1e15,q=$('#fq').value.toLowerCase(),s=$('#fs').value;
+R=R.filter(r=>r.start>=a&&r.start<=b&&FD(r.start).toLowerCase().includes(q)).sort((x,y)=>y[s]-x[s]);
+$('#hl').innerHTML=R.length?R.map(row).join(''):'<p style="padding:12px" class="mu">No rides match. Record a ride or import a GPX file.</p>'}
+['f1','f2','fq','fs'].forEach(i=>$('#'+i).oninput=hist);
+$('#imp').onclick=async()=>{try{dataBox('Import GPX / JSON, or back up all rides',JSON.stringify(await all()))}catch(e){toast(e.message,1)}};
+document.addEventListener('click',e=>{const r=e.target.closest('.rd');if(r&&r.dataset.id)openRide(r.dataset.id)});
+async function openRide(id){let r;try{r=await tx('rides','readonly',s=>s.get(id))}catch(e){return toast(e.message,1)}if(!r)return toast('Ride not found',1);go('detail');
+const M=(l,v)=>'<div class="m"><small>'+l+'</small><b>'+v+'</b></div>';
+$('#dt').innerHTML='<div class="row"><button class="b" id="back">← History</button><button class="b" id="xg">Export GPX</button><button class="b" id="xj">Export JSON</button><button class="b r" id="xd">Delete</button></div><h2>'+FD(r.start)+'</h2><div class="grid">'+M('Distance ('+DU()+')',D(r.dist))+M('Duration',T(r.dur))+M('Moving time',T(r.mov))+M('Avg speed ('+SU()+')',V(r.avg))+M('Max speed ('+SU()+')',V(r.max))+M('Elev. gain',Math.round(r.gain)+' m')+M('Elev. loss',Math.round(r.loss)+' m')+M('GPS points',r.pts.length)+M('Avg heart rate',(h=>h.length?Math.round(h.reduce((a,p)=>a+p.hr,0)/h.length)+' bpm':'no sensor data')(r.pts.filter(p=>p.hr)))+'</div><div class="card"><canvas id="dm" class="map"></canvas></div><div class="card" id="dc"></div>'+(r.laps&&r.laps.length?'<div class="card"><h2>Laps</h2>'+r.laps.map(l=>'<div class="rd" style="cursor:default"><div><b>Lap '+l.n+'</b></div><div>'+D(l.d)+' '+DU()+'</div><div>'+T(l.t)+'</div><div>'+V(l.avg)+' '+SU()+'</div><div>↑ '+V(l.max)+'</div></div>').join('')+'</div>':'');
+route($('#dm'),r.pts,false);charts($('#dc'),r.pts,r.mov,r.dur);$('#back').onclick=()=>go('hist');$('#xg').onclick=()=>dataBox('GPX export',gpx(r));$('#xj').onclick=()=>dataBox('JSON export',JSON.stringify(r));
+$('#xd').onclick=()=>ask('Delete this ride permanently?',async()=>{try{await del(r.id);toast('Ride deleted');go('hist')}catch(e){toast(e.message,1)}},'Delete')}
+/* ---- dashboard ---- */
+let DM='w';
+function buckets(R,m){const n=new Date(),o=[];if(m=='w'){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7));for(let i=7;i>=0;i--){const s=new Date(d);s.setDate(d.getDate()-7*i);const e=new Date(s);e.setDate(s.getDate()+7);o.push({l:s.getDate()+'/'+(s.getMonth()+1),s:+s,e:+e,v:0})}}
+else if(m=='m'){for(let i=11;i>=0;i--){const s=new Date(n.getFullYear(),n.getMonth()-i,1),e=new Date(n.getFullYear(),n.getMonth()-i+1,1);o.push({l:s.toLocaleString('en',{month:'short'}),s:+s,e:+e,v:0})}}
+else for(let i=4;i>=0;i--){const y=n.getFullYear()-i;o.push({l:''+y,s:+new Date(y,0,1),e:+new Date(y+1,0,1),v:0})}
+R.forEach(r=>{const b=o.find(b=>r.start>=b.s&&r.start<b.e);if(b)b.v+=r.dist/1000*K()});return o}
+async function dash(){let R;try{R=await all()}catch(e){$('#dashc').innerHTML='<div class="card warn">Could not read the database: '+e.message+'</div>';return}
+if(!R.length){$('#dashc').innerHTML='<div class="card"><h2>No rides yet</h2><p class="mu">Record your first ride in Live, or import a GPX file from History. Every number here is calculated from your saved rides.</p></div>';return}
+const sum=f=>R.reduce((a,r)=>a+f(r),0),best=f=>R.reduce((b,r)=>f(r)>f(b)?r:b),M=(l,v,w)=>'<div class="m"><small>'+l+'</small><b>'+v+'</b></div>',td=sum(r=>r.dist);
+const lg=best(r=>r.dist),ld=best(r=>r.dur),tp=best(r=>r.max),ba=best(r=>r.avg),cl=best(r=>r.gain),rc=[...R].sort((a,b)=>b.start-a.start).slice(0,3);
+const cw=buckets(R,'w').pop().v,cm=buckets(R,'m').pop().v,cy=buckets(R,'y').pop().v,rec=(l,v,r)=>M(l,v+'<small style="font-size:10px;text-transform:none;letter-spacing:0">'+FD(r.start)+'</small>');
+$('#dashc').innerHTML='<div class="grid">'+M('Total distance ('+DU()+')',D(td))+M('Rides',R.length)+M('Riding hours',(sum(r=>r.dur)/3.6e6).toFixed(1))+M('Avg per ride ('+DU()+')',D(td/R.length))+M('This week ('+DU()+')',cw.toFixed(1))+M('This month ('+DU()+')',cm.toFixed(1))+M('This year ('+DU()+')',cy.toFixed(1))+'</div>'+
+'<div class="card"><div class="row" style="margin-bottom:8px">'+['w','m','y'].map(x=>'<button class="b s'+(DM==x?' a':'')+'" data-dm="'+x+'">'+{w:'Weekly',m:'Monthly',y:'Yearly'}[x]+'</button>').join('')+'</div><canvas id="dch" class="ch" style="height:180px"></canvas></div>'+
+'<h2>Personal records</h2><div class="grid">'+rec('Longest ride ('+DU()+')',D(lg.dist),lg)+rec('Longest duration',T(ld.dur),ld)+rec('Top speed ('+SU()+')',V(tp.max),tp)+rec('Best avg speed ('+SU()+')',V(ba.avg),ba)+rec('Most climbing (m)',Math.round(cl.gain),cl)+'</div><h2>Fastest distances (elapsed time)</h2><div class="grid">'+[1,5,10,20,40].map(x=>{let b=null;R.forEach(r=>{const t=fastest(r,x*1000);if(t!=null&&(!b||t<b.t))b={t,r}});return M(x+' km',b?T(b.t)+'<small style="font-size:10px;text-transform:none;letter-spacing:0">'+FD(b.r.start)+'</small>':'—')}).join('')+'</div><h2>Recent rides</h2><div class="card" style="padding:0">'+rc.map(row).join('')+'</div>';
+const b=buckets(R,DM);bars($('#dch'),b.map(x=>x.l),b.map(x=>x.v),'Distance ('+DU()+')');document.querySelectorAll('[data-dm]').forEach(n=>n.onclick=()=>{DM=n.dataset.dm;dash()})}
+/* ---- settings ---- */
+async function setp(){let est='';try{const e=await navigator.storage.estimate();est=(e.usage/1048576).toFixed(1)+' MB used'}catch(x){}const n=await all().then(r=>r.length).catch(()=>'?');
+$('#sc').innerHTML='<div class="card"><h2>Units</h2><select id="su2"><option value="km">Kilometres (km/h)</option><option value="mi">Miles (mph)</option></select></div><div class="card"><h2>GPS accuracy</h2><p class="mu">Fixes worse than this are ignored while recording.</p><select id="sa"><option value="15">Strict — 15 m</option><option value="30">Normal — 30 m</option><option value="60">Relaxed — 60 m</option></select></div>'+
+'<div class="card"><h2>Ride automation</h2><label><input type="checkbox" id="sp"> Auto-pause moving time below <input type="number" id="sv" min="0.5" max="10" step="0.5" style="width:70px"> km/h</label><p><label>Auto lap every <input type="number" id="sl" min="0" step="0.5" style="width:70px"> '+DU()+' (0 = off)</label></p></div><div class="card"><h2>Screen</h2><label><input type="checkbox" id="sw"> Keep screen awake while recording</label></div><div class="card"><h2>Data</h2><p class="mu">'+n+' saved ride(s) · '+est+'</p><div class="row"><button class="b" id="pp">Request persistent storage</button><button class="b" id="bk">Backup / restore</button><button class="b r" id="ca">Delete ALL rides</button></div></div>';
+$('#su2').value=S.u;$('#sa').value=S.acc;$('#sw').checked=S.wake;$('#sp').checked=S.ap;$('#sv').value=S.apv;$('#sl').value=S.lap;$('#sp').onchange=e=>{S.ap=e.target.checked?1:0;sv()};$('#sv').onchange=e=>{S.apv=+e.target.value||2;sv()};$('#sl').onchange=e=>{S.lap=Math.max(0,+e.target.value||0);sv()};$('#su2').onchange=e=>{S.u=e.target.value;sv();buildM()};$('#sa').onchange=e=>{S.acc=+e.target.value;sv()};$('#sw').onchange=e=>{S.wake=e.target.checked;sv()};
+$('#pp').onclick=async()=>{try{toast(await navigator.storage.persist()?'Persistent storage granted':'Browser declined persistent storage',0)}catch(e){toast('Not supported',1)}};$('#bk').onclick=$('#imp').onclick;
+$('#ca').onclick=()=>ask('Permanently delete ALL saved rides? Back up first.',async()=>{try{const R=await all();for(const r of R)await del(r.id);toast('All rides deleted');setp()}catch(e){toast(e.message,1)}},'Delete all')}
+/* ---- nav / init ---- */
+function go(p){document.querySelectorAll('.pane').forEach(e=>e.classList.toggle('on',e.id==p));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p==p||(p=='detail'&&b.dataset.p=='hist')));if(p=='dash')dash();if(p=='hist')hist();if(p=='set')setp();if(p=='live'){lastC=0;$('#lc').innerHTML='';draw()}scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+(async()=>{buildM();try{const a=await kget('active');if(a&&a.start&&a.status!='ready'){A=a;if(A.status=='rec'){A.status='pause';A.pauseAt=A.pts.length?A.pts[A.pts.length-1].t:Date.now()}gm('Recovered an unfinished ride. Time while the app was closed is not counted. Resume or finish it.',0)}}catch(e){}
+watch();draw();setInterval(draw,500)})();
+</script></body></html>
